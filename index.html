@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f3ed">
+  <title>Wonders — Scoreboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="dashboard">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Wonders home">
+        <span class="brand-mark" aria-hidden="true">W</span>
+        <span>WONDERS<span class="brand-dot">.</span></span>
+      </a>
+      <span class="season-label"><span class="live-dot"></span> SEASON 04 <span class="season-divider">/</span> COMMUNITY</span>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">THE COMMUNITY SCOREBOARD</p>
+      <h1 id="page-title">Every wonder tells<br class="mobile-break"> a story.</h1>
+      <p class="intro-copy">A look at the victories, the close calls, and how the points add up.</p>
+    </section>
+
+    <section class="scoreboards" aria-label="High and low scores">
+      <article class="panel leaderboard-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">THE HALL OF FAME</p>
+            <h2>Highest scores</h2>
+          </div>
+          <span class="heading-icon gold-icon" aria-hidden="true">↗</span>
+        </div>
+        <ol class="score-list" id="high-scores" aria-label="Five highest scores"></ol>
+        <div class="panel-foot"><span>ALL-TIME BEST</span><span>POINTS <span aria-hidden="true">↗</span></span></div>
+      </article>
+
+      <article class="panel leaderboard-panel low-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">THE PLOT THICKENS</p>
+            <h2>Lowest scores</h2>
+          </div>
+          <span class="heading-icon muted-icon" aria-hidden="true">↘</span>
+        </div>
+        <ol class="score-list" id="low-scores" aria-label="Five lowest scores"></ol>
+        <div class="panel-foot"><span>THE UNDERDOGS</span><span>POINTS <span aria-hidden="true">↘</span></span></div>
+      </article>
+    </section>
+    <p class="score-error" id="score-error" role="alert" hidden></p>
+
+    <section class="panel breakdown-panel" aria-labelledby="breakdown-title">
+      <div class="breakdown-copy">
+        <p class="eyebrow">THE BIG PICTURE</p>
+        <h2 id="breakdown-title">Where the points<br>come from</h2>
+        <p class="breakdown-description">A little bit of everything makes a winning civilization. Here's how our sample games stack up.</p>
+        <span class="sample-note"><span class="sample-dot"></span> SAMPLE DATA · 24 GAMES</span>
+      </div>
+      <div class="chart-area">
+        <div class="pie-chart" id="score-chart" role="img" aria-label="Pie chart showing points by category"></div>
+        <ul class="chart-legend" id="chart-legend" aria-label="Score categories"></ul>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>BUILT FOR THE LOVE OF THE GAME</span>
+      <span>WONDERS SCOREBOARD <span class="footer-star" aria-hidden="true">✳</span></span>
+    </footer>
+  </main>
+</body>
+</html>

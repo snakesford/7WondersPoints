@@ -1,0 +1,23 @@
+{
+  "players": [
+    { "name": "Mira", "wonder": "The Lighthouse of Alexandria", "score": 76 },
+    { "name": "Theo", "wonder": "The Gardens of Babylon", "score": 71 },
+    { "name": "Jules", "wonder": "The Statue of Zeus", "score": 68 },
+    { "name": "Sam", "wonder": "The Colossus of Rhodes", "score": 64 },
+    { "name": "Nico", "wonder": "The Temple of Artemis", "score": 61 },
+    { "name": "Rae", "wonder": "The Pyramids of Giza", "score": 59 },
+    { "name": "Kit", "wonder": "The Mausoleum of Halicarnassus", "score": 54 },
+    { "name": "Ash", "wonder": "The Hanging Gardens", "score": 48 },
+    { "name": "Lee", "wonder": "The Great Library", "score": 42 },
+    { "name": "Noa", "wonder": "The Appian Way", "score": 37 },
+    { "name": "Pax", "wonder": "The Circus Maximus", "score": 31 },
+    { "name": "Remy", "wonder": "The Great Lighthouse", "score": 24 }
+  ],
+  "categories": [
+    { "name": "Civilian", "value": 32, "color": "#526b55" },
+    { "name": "Science", "value": 24, "color": "#c69b4c" },
+    { "name": "Commerce", "value": 20, "color": "#879783" },
+    { "name": "Military", "value": 14, "color": "#d1b987" },
+    { "name": "Guilds & other", "value": 10, "color": "#bec7b6" }
+  ]
+}
