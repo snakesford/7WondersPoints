@@ -159,6 +159,25 @@ h1 {
   margin-bottom: 18px;
 }
 
+.game-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #898b81;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.game-date input {
+  padding: 5px 7px;
+  border: 1px solid #e8e6de;
+  border-radius: 3px;
+  background: #fffefa;
+  color: var(--ink);
+  font: 10px var(--sans);
+}
+
 .scorecard-scroll {
   overflow-x: auto;
   border: 1px solid #d9d5cb;
@@ -186,35 +205,36 @@ h1 {
   background: #f3f0e9;
 }
 
+.scorecard thead th.figure-cell {
+  padding: 0;
+  background: #f3f0e9;
+}
+
+.person-outline {
+  display: block;
+  width: 40px;
+  height: 58px;
+  margin: 0 auto;
+}
+
+.scorecard thead th:nth-child(even) {
+  background: #ebe1d3;
+}
+
+.scorecard tbody td:nth-child(even) {
+  background: #f4ede2;
+}
+
+.scorecard tbody .score-total-cell:nth-child(even) {
+  background: #e9dece;
+}
+
 .scorecard thead th:first-child,
 .scorecard tbody th {
-  width: 146px;
+  width: 110px;
 }
 
-.scorecard .date-heading {
-  color: #858579;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-align: left;
-  vertical-align: middle;
-}
-
-.date-heading input {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
-  padding: 5px 3px;
-  border: 0;
-  border-top: 1px solid #c9c4b8;
-  background: transparent;
-  color: var(--ink);
-  font: 10px var(--sans);
-  letter-spacing: 0;
-}
-
-.player-name-input,
-.player-wonder-input {
+.player-name-input {
   display: block;
   width: 100%;
   border: 0;
@@ -224,56 +244,38 @@ h1 {
   text-align: center;
 }
 
-.player-name-input {
-  border-bottom: 1px solid #c9c4b8;
-}
-
-.player-wonder-input {
-  margin-top: 5px;
-  color: #828378;
-  font-size: 9px;
-  font-weight: 400;
-}
-
-.player-name-input:focus,
-.player-wonder-input:focus {
+.player-name-input:focus {
   outline: 1px solid var(--green);
   outline-offset: 2px;
 }
 
 .scorecard tbody th {
-  padding: 0 11px;
-  background: #faf9f5;
-  color: #5f6258;
-  font-size: 10px;
-  font-weight: 600;
-  text-align: left;
+  height: 64px;
+  padding: 0;
+  text-align: center;
 }
 
-.category-label {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+.scorecard tbody th.category-cell,
+.scorecard tbody th.total-cell {
+  padding: 0;
 }
 
 .category-icon {
-  width: 24px;
-  height: 24px;
-  display: inline-grid;
-  flex: 0 0 24px;
+  width: 100%;
+  height: 100%;
+  display: grid;
   place-items: center;
-  border-radius: 4px;
-  font-size: 14px;
+  font-size: 32px;
 }
 
-.category-wonder { background: #f4e3b8; color: #a97924; }
-.category-coins { background: #f2e7cb; color: #a9771f; }
-.category-military { background: #f1dfdc; color: #aa4b48; }
-.category-science { background: #dce7f1; color: #466a91; }
-.category-commerce { background: #f3e5cd; color: #ae7a2c; }
-.category-civil { background: #e2eadb; color: #65834f; }
-.category-guild { background: #e8ddeb; color: #795b86; }
-.category-total { background: #eeece5; color: #65665d; }
+.category-cell.category-wonder { background: #f4e3b8; color: #a97924; }
+.category-cell.category-coins { background: #f2e7cb; color: #a9771f; }
+.category-cell.category-military { background: #f1dfdc; color: #aa4b48; }
+.category-cell.category-science { background: #dce7f1; color: #466a91; }
+.category-cell.category-commerce { background: #f3e5cd; color: #ae7a2c; }
+.category-cell.category-civil { background: #e2eadb; color: #65834f; }
+.category-cell.category-guild { background: #e8ddeb; color: #795b86; }
+.scorecard tbody th.total-cell { background: #eeece5; color: #65665d; }
 
 .score-cell {
   padding: 0 !important;
@@ -323,10 +325,8 @@ h1 {
 }
 
 .total-row th {
-  background: #f1efe8 !important;
-  color: var(--ink) !important;
   font-family: var(--serif);
-  font-size: 12px !important;
+  font-size: 12px;
 }
 
 .entry-actions {

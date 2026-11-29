@@ -23,13 +23,14 @@ function renderScorecard() {
   const table = document.getElementById("scorecard");
   const playerColumns = Array.from({ length: 7 }, (_, index) => `
     <th scope="col">
-      <input class="player-name-input" type="text" maxlength="40" placeholder="Name" aria-label="Player ${index + 1} name" data-player-name="${index}">
-      <input class="player-wonder-input" type="text" maxlength="60" placeholder="Wonder (optional)" aria-label="Player ${index + 1} wonder" data-player-wonder="${index}">
+      <input class="player-name-input" type="text" maxlength="40" aria-label="Player ${index + 1} name" data-player-name="${index}">
     </th>
   `).join("");
   const categoryRows = scoreRows.map((row) => `
     <tr>
-      <th scope="row"><span class="category-label"><span class="category-icon category-${row.style}" aria-hidden="true">${row.icon}</span>${row.label}</span></th>
+      <th scope="row" class="category-cell category-${row.style}" aria-label="${row.label} points">
+        <span class="category-icon" aria-hidden="true">${row.icon}</span>
+      </th>
       ${Array.from({ length: 7 }, (_, index) => `
         <td class="score-cell">
           <input class="score-input" type="number" min="0" step="1" aria-label="Player ${index + 1} ${row.label.toLowerCase()} points" data-player="${index}" data-field="${row.field}">
@@ -44,14 +45,19 @@ function renderScorecard() {
   table.innerHTML = `
     <thead>
       <tr>
-        <th scope="col" class="date-heading">GAME DATE<input type="date" data-game-date aria-label="Game date"></th>
+        <th scope="col" class="figure-cell" aria-label="Person">
+          <svg class="person-outline" viewBox="0 0 48 64" role="img" aria-label="Person outline">
+            <circle cx="24" cy="11" r="6" fill="none" stroke="#4a4238" stroke-width="2.5"/>
+            <path d="M24 18v21m0-14-11 9m11-9 11 9m-11 5-9 15m9-15 9 15" fill="none" stroke="#4a4238" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/>
+          </svg>
+        </th>
         ${playerColumns}
       </tr>
     </thead>
     <tbody>
       ${categoryRows}
       <tr class="total-row">
-        <th scope="row"><span class="category-label"><span class="category-icon category-total" aria-hidden="true">Σ</span>Total</span></th>
+        <th scope="row" class="total-cell" aria-label="Total points"><span class="category-icon" aria-hidden="true">Σ</span></th>
         ${totals}
       </tr>
     </tbody>
@@ -141,8 +147,7 @@ function addScoreFormListener() {
 
     for (let index = 0; index < 7; index += 1) {
       const name = document.querySelector(`[data-player-name="${index}"]`).value.trim();
-      const wonder = document.querySelector(`[data-player-wonder="${index}"]`).value.trim();
-      const player = { name, wonder, date: gameDate };
+      const player = { name, wonder: "", date: gameDate };
       const hasScores = scoreRows.some((row) => (
         document.querySelector(`[data-player="${index}"][data-field="${row.field}"]`).value !== ""
       ));
