@@ -1,13 +1,93 @@
+const pointFields = [
+  "wonderPoints",
+  "coinPoints",
+  "militaryPoints",
+  "civilPoints",
+  "commercePoints",
+  "scientificPoints",
+  "guildPoints",
+];
+const scoreRows = [
+  { field: "wonderPoints", label: "Wonder", icon: "◆", style: "wonder" },
+  { field: "coinPoints", label: "Coins", icon: "●", style: "coins" },
+  { field: "militaryPoints", label: "Military", icon: "⬟", style: "military" },
+  { field: "scientificPoints", label: "Science", icon: "▮", style: "science" },
+  { field: "commercePoints", label: "Commerce", icon: "○", style: "commerce" },
+  { field: "civilPoints", label: "Civilian", icon: "▲", style: "civil" },
+  { field: "guildPoints", label: "Guilds", icon: "★", style: "guild" },
+];
+const storageKey = "wonders-scoreboard-scores";
+let allPlayers = [];
+
+function renderScorecard() {
+  const table = document.getElementById("scorecard");
+  const playerColumns = Array.from({ length: 7 }, (_, index) => `
+    <th scope="col">
+      <input class="player-name-input" type="text" maxlength="40" placeholder="Name" aria-label="Player ${index + 1} name" data-player-name="${index}">
+      <input class="player-wonder-input" type="text" maxlength="60" placeholder="Wonder (optional)" aria-label="Player ${index + 1} wonder" data-player-wonder="${index}">
+    </th>
+  `).join("");
+  const categoryRows = scoreRows.map((row) => `
+    <tr>
+      <th scope="row"><span class="category-label"><span class="category-icon category-${row.style}" aria-hidden="true">${row.icon}</span>${row.label}</span></th>
+      ${Array.from({ length: 7 }, (_, index) => `
+        <td class="score-cell">
+          <input class="score-input" type="number" min="0" step="1" aria-label="Player ${index + 1} ${row.label.toLowerCase()} points" data-player="${index}" data-field="${row.field}">
+        </td>
+      `).join("")}
+    </tr>
+  `).join("");
+  const totals = Array.from({ length: 7 }, (_, index) => `
+    <td class="score-total-cell"><output data-player-total="${index}" aria-label="Player ${index + 1} total points"></output></td>
+  `).join("");
+
+  table.innerHTML = `
+    <thead>
+      <tr>
+        <th scope="col" class="date-heading">GAME DATE<input type="date" data-game-date aria-label="Game date"></th>
+        ${playerColumns}
+      </tr>
+    </thead>
+    <tbody>
+      ${categoryRows}
+      <tr class="total-row">
+        <th scope="row"><span class="category-label"><span class="category-icon category-total" aria-hidden="true">Σ</span>Total</span></th>
+        ${totals}
+      </tr>
+    </tbody>
+  `;
+}
+
+function calculateTotal(player) {
+  return pointFields.reduce((total, field) => total + Number(player[field] || 0), 0);
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;",
+    "'": "&#39;",
+  })[character]);
+}
+
 function renderScores(elementId, scores) {
   const list = document.getElementById(elementId);
 
   list.innerHTML = scores.map((player, index) => `
     <li class="score-row">
       <span class="rank">${String(index + 1).padStart(2, "0")}</span>
-      <span class="player-name">${player.name}<span class="player-wonder">${player.wonder}</span></span>
-      <span class="score">${player.score}<span class="score-unit">pts</span></span>
+      <span class="player-name">${escapeHTML(player.name)}<span class="player-wonder">${escapeHTML(player.wonder)}</span></span>
+      <span class="score">${player.total}<span class="score-unit">pts</span></span>
     </li>
   `).join("");
+}
+
+function renderLeaderboards() {
+  const rankedPlayers = [...allPlayers].sort((a, b) => b.total - a.total);
+  renderScores("high-scores", rankedPlayers.slice(0, 5));
+  renderScores("low-scores", rankedPlayers.slice(-5).reverse());
 }
 
 function renderChart(categories) {
@@ -31,13 +111,92 @@ function renderChart(categories) {
   legend.innerHTML = categories.map((category) => `
     <li class="legend-item">
       <span class="legend-swatch" style="background-color: ${category.color}"></span>
-      <span>${category.name}</span>
+      <span>${escapeHTML(category.name)}</span>
       <span class="legend-value">${category.value}%</span>
     </li>
   `).join("");
 }
 
+function updateTotals() {
+  for (let index = 0; index < 7; index += 1) {
+    const inputs = scoreRows.map((row) => document.querySelector(
+      `[data-player="${index}"][data-field="${row.field}"]`
+    ));
+    const output = document.querySelector(`[data-player-total="${index}"]`);
+    const hasScores = inputs.some((input) => input.value !== "");
+    output.textContent = hasScores
+      ? String(inputs.reduce((total, input) => total + Number(input.value || 0), 0))
+      : "";
+  }
+}
+
+function addScoreFormListener() {
+  const form = document.getElementById("score-form");
+
+  form.addEventListener("input", updateTotals);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const players = [];
+    const gameDate = document.querySelector("[data-game-date]").value;
+
+    for (let index = 0; index < 7; index += 1) {
+      const name = document.querySelector(`[data-player-name="${index}"]`).value.trim();
+      const wonder = document.querySelector(`[data-player-wonder="${index}"]`).value.trim();
+      const player = { name, wonder, date: gameDate };
+      const hasScores = scoreRows.some((row) => (
+        document.querySelector(`[data-player="${index}"][data-field="${row.field}"]`).value !== ""
+      ));
+
+      for (const field of pointFields) {
+        const input = document.querySelector(`[data-player="${index}"][data-field="${field}"]`);
+        player[field] = Number(input.value || 0);
+      }
+      player.total = calculateTotal(player);
+
+      if (name || hasScores) {
+        if (!name) {
+          const errorMessage = document.getElementById("score-error");
+          errorMessage.hidden = false;
+          errorMessage.textContent = `Add a player name for score column ${index + 1}.`;
+          return;
+        }
+        players.push(player);
+      }
+    }
+
+    if (players.length === 0) {
+      const errorMessage = document.getElementById("score-error");
+      errorMessage.hidden = false;
+      errorMessage.textContent = "Enter at least one player and score before saving.";
+      return;
+    }
+
+    try {
+      const savedPlayers = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      if (!Array.isArray(savedPlayers)) {
+        throw new Error("Saved scores are not in the expected format.");
+      }
+
+      savedPlayers.push(...players);
+      localStorage.setItem(storageKey, JSON.stringify(savedPlayers));
+      allPlayers.push(...players);
+      renderLeaderboards();
+      form.reset();
+      updateTotals();
+      document.getElementById("score-error").hidden = true;
+    } catch (error) {
+      const errorMessage = document.getElementById("score-error");
+      errorMessage.hidden = false;
+      errorMessage.textContent = `Score could not be saved. ${error.message}`;
+    }
+  });
+}
+
 async function loadScores() {
+  renderScorecard();
+  addScoreFormListener();
+  updateTotals();
+
   const response = await fetch("./scores.json");
 
   if (!response.ok) {
@@ -50,9 +209,17 @@ async function loadScores() {
     throw new Error("scores.json must include players and categories arrays");
   }
 
-  const rankedPlayers = [...data.players].sort((a, b) => b.score - a.score);
-  renderScores("high-scores", rankedPlayers.slice(0, 5));
-  renderScores("low-scores", rankedPlayers.slice(-5).reverse());
+  allPlayers = data.players.map((player) => ({
+    ...player,
+    total: calculateTotal(player),
+  }));
+  const savedPlayers = JSON.parse(localStorage.getItem(storageKey) || "[]");
+  if (!Array.isArray(savedPlayers)) {
+    throw new Error("Saved scores are not in the expected format.");
+  }
+  allPlayers.push(...savedPlayers);
+
+  renderLeaderboards();
   renderChart(data.categories);
 }
 

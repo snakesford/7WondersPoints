@@ -34,10 +34,9 @@
             <p class="eyebrow">THE HALL OF FAME</p>
             <h2>Highest scores</h2>
           </div>
-          <span class="heading-icon gold-icon" aria-hidden="true">↗</span>
         </div>
         <ol class="score-list" id="high-scores" aria-label="Five highest scores"></ol>
-        <div class="panel-foot"><span>ALL-TIME BEST</span><span>POINTS <span aria-hidden="true">↗</span></span></div>
+        <div class="panel-foot"><span>ALL-TIME BEST</span><span>POINTS</span></div>
       </article>
 
       <article class="panel leaderboard-panel low-panel">
@@ -46,13 +45,30 @@
             <p class="eyebrow">THE PLOT THICKENS</p>
             <h2>Lowest scores</h2>
           </div>
-          <span class="heading-icon muted-icon" aria-hidden="true">↘</span>
         </div>
         <ol class="score-list" id="low-scores" aria-label="Five lowest scores"></ol>
-        <div class="panel-foot"><span>THE UNDERDOGS</span><span>POINTS <span aria-hidden="true">↘</span></span></div>
+        <div class="panel-foot"><span>THE UNDERDOGS</span><span>POINTS</span></div>
       </article>
     </section>
     <p class="score-error" id="score-error" role="alert" hidden></p>
+
+    <section class="panel entry-panel" aria-labelledby="entry-title">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">ADD A GAME</p>
+          <h2 id="entry-title">Score sheet</h2>
+        </div>
+      </div>
+      <form id="score-form">
+        <div class="scorecard-scroll">
+          <table class="scorecard" id="scorecard"></table>
+        </div>
+        <div class="entry-actions">
+          <p class="storage-note">Scores you add are saved in this browser.</p>
+          <button type="submit">Save game <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+    </section>
 
     <section class="panel breakdown-panel" aria-labelledby="breakdown-title">
       <div class="breakdown-copy">
