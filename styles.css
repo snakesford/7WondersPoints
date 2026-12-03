@@ -358,8 +358,76 @@ h1 {
   background: #405642;
 }
 
-.entry-actions button span {
+.entry-actions button .button-arrow {
   margin-left: 6px;
+}
+
+.entry-actions .secondary-button {
+  border: 1px solid #d9d5cb;
+  background: transparent;
+  color: #66695f;
+}
+
+.entry-actions .secondary-button:hover {
+  background: #f3f1ea;
+}
+
+.games-panel {
+  margin-top: 18px;
+  padding: 23px 24px;
+}
+
+.games-panel .panel-heading {
+  margin-bottom: 14px;
+}
+
+.game-history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-top: 1px solid #efeee9;
+}
+
+.game-history-details {
+  min-width: 0;
+}
+
+.game-history-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.game-history-players {
+  margin: 4px 0 0;
+  overflow: hidden;
+  color: #898b81;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-history-item button {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border: 1px solid #d9d5cb;
+  border-radius: 3px;
+  background: #fffefa;
+  color: var(--green);
+  font: 600 10px var(--sans);
+  cursor: pointer;
+}
+
+.game-history-item button:hover {
+  background: #f3f1ea;
 }
 
 .leaderboard-panel {

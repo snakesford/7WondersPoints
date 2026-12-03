@@ -1,17 +1,29 @@
 {
-  "players": [
-    { "name": "Mira", "wonder": "The Lighthouse of Alexandria", "wonderPoints": 10, "coinPoints": 7, "militaryPoints": 8, "civilPoints": 18, "commercePoints": 6, "scientificPoints": 21, "guildPoints": 6, "total": 76 },
-    { "name": "Theo", "wonder": "The Gardens of Babylon", "wonderPoints": 10, "coinPoints": 9, "militaryPoints": 4, "civilPoints": 20, "commercePoints": 8, "scientificPoints": 15, "guildPoints": 5, "total": 71 },
-    { "name": "Jules", "wonder": "The Statue of Zeus", "wonderPoints": 8, "coinPoints": 6, "militaryPoints": 9, "civilPoints": 19, "commercePoints": 5, "scientificPoints": 16, "guildPoints": 5, "total": 68 },
-    { "name": "Sam", "wonder": "The Colossus of Rhodes", "wonderPoints": 12, "coinPoints": 5, "militaryPoints": 8, "civilPoints": 17, "commercePoints": 4, "scientificPoints": 12, "guildPoints": 6, "total": 64 },
-    { "name": "Nico", "wonder": "The Temple of Artemis", "wonderPoints": 8, "coinPoints": 7, "militaryPoints": 6, "civilPoints": 18, "commercePoints": 7, "scientificPoints": 11, "guildPoints": 4, "total": 61 },
-    { "name": "Rae", "wonder": "The Pyramids of Giza", "wonderPoints": 6, "coinPoints": 8, "militaryPoints": 10, "civilPoints": 15, "commercePoints": 5, "scientificPoints": 10, "guildPoints": 5, "total": 59 },
-    { "name": "Kit", "wonder": "The Mausoleum of Halicarnassus", "wonderPoints": 8, "coinPoints": 5, "militaryPoints": 4, "civilPoints": 15, "commercePoints": 6, "scientificPoints": 11, "guildPoints": 5, "total": 54 },
-    { "name": "Ash", "wonder": "The Hanging Gardens", "wonderPoints": 9, "coinPoints": 4, "militaryPoints": 7, "civilPoints": 14, "commercePoints": 3, "scientificPoints": 8, "guildPoints": 3, "total": 48 },
-    { "name": "Lee", "wonder": "The Great Library", "wonderPoints": 6, "coinPoints": 3, "militaryPoints": 6, "civilPoints": 10, "commercePoints": 4, "scientificPoints": 11, "guildPoints": 2, "total": 42 },
-    { "name": "Noa", "wonder": "The Appian Way", "wonderPoints": 4, "coinPoints": 4, "militaryPoints": 5, "civilPoints": 11, "commercePoints": 4, "scientificPoints": 7, "guildPoints": 2, "total": 37 },
-    { "name": "Pax", "wonder": "The Circus Maximus", "wonderPoints": 5, "coinPoints": 3, "militaryPoints": 4, "civilPoints": 8, "commercePoints": 3, "scientificPoints": 6, "guildPoints": 2, "total": 31 },
-    { "name": "Remy", "wonder": "The Great Lighthouse", "wonderPoints": 3, "coinPoints": 2, "militaryPoints": 3, "civilPoints": 7, "commercePoints": 2, "scientificPoints": 5, "guildPoints": 2, "total": 24 }
+  "games": [
+    {
+      "id": "sample-game-1",
+      "date": "",
+      "players": [
+        { "name": "Mira", "wonder": "The Lighthouse of Alexandria", "wonderPoints": 10, "coinPoints": 7, "militaryPoints": 8, "civilPoints": 18, "commercePoints": 6, "scientificPoints": 21, "guildPoints": 6, "total": 76 },
+        { "name": "Theo", "wonder": "The Gardens of Babylon", "wonderPoints": 10, "coinPoints": 9, "militaryPoints": 4, "civilPoints": 20, "commercePoints": 8, "scientificPoints": 15, "guildPoints": 5, "total": 71 },
+        { "name": "Jules", "wonder": "The Statue of Zeus", "wonderPoints": 8, "coinPoints": 6, "militaryPoints": 9, "civilPoints": 19, "commercePoints": 5, "scientificPoints": 16, "guildPoints": 5, "total": 68 },
+        { "name": "Sam", "wonder": "The Colossus of Rhodes", "wonderPoints": 12, "coinPoints": 5, "militaryPoints": 8, "civilPoints": 17, "commercePoints": 4, "scientificPoints": 12, "guildPoints": 6, "total": 64 },
+        { "name": "Nico", "wonder": "The Temple of Artemis", "wonderPoints": 8, "coinPoints": 7, "militaryPoints": 6, "civilPoints": 18, "commercePoints": 7, "scientificPoints": 11, "guildPoints": 4, "total": 61 },
+        { "name": "Rae", "wonder": "The Pyramids of Giza", "wonderPoints": 6, "coinPoints": 8, "militaryPoints": 10, "civilPoints": 15, "commercePoints": 5, "scientificPoints": 10, "guildPoints": 5, "total": 59 }
+      ]
+    },
+    {
+      "id": "sample-game-2",
+      "date": "",
+      "players": [
+        { "name": "Kit", "wonder": "The Mausoleum of Halicarnassus", "wonderPoints": 8, "coinPoints": 5, "militaryPoints": 4, "civilPoints": 15, "commercePoints": 6, "scientificPoints": 11, "guildPoints": 5, "total": 54 },
+        { "name": "Ash", "wonder": "The Hanging Gardens", "wonderPoints": 9, "coinPoints": 4, "militaryPoints": 7, "civilPoints": 14, "commercePoints": 3, "scientificPoints": 8, "guildPoints": 3, "total": 48 },
+        { "name": "Lee", "wonder": "The Great Library", "wonderPoints": 6, "coinPoints": 3, "militaryPoints": 6, "civilPoints": 10, "commercePoints": 4, "scientificPoints": 11, "guildPoints": 2, "total": 42 },
+        { "name": "Noa", "wonder": "The Appian Way", "wonderPoints": 4, "coinPoints": 4, "militaryPoints": 5, "civilPoints": 11, "commercePoints": 4, "scientificPoints": 7, "guildPoints": 2, "total": 37 },
+        { "name": "Pax", "wonder": "The Circus Maximus", "wonderPoints": 5, "coinPoints": 3, "militaryPoints": 4, "civilPoints": 8, "commercePoints": 3, "scientificPoints": 6, "guildPoints": 2, "total": 31 },
+        { "name": "Remy", "wonder": "The Great Lighthouse", "wonderPoints": 3, "coinPoints": 2, "militaryPoints": 3, "civilPoints": 7, "commercePoints": 2, "scientificPoints": 5, "guildPoints": 2, "total": 24 }
+      ]
+    }
   ],
   "categories": [
     { "name": "Civilian", "value": 32, "color": "#526b55" },

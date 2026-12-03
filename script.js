@@ -16,8 +16,10 @@ const scoreRows = [
   { field: "civilPoints", label: "Civilian", icon: "▲", style: "civil" },
   { field: "guildPoints", label: "Guilds", icon: "★", style: "guild" },
 ];
-const storageKey = "wonders-scoreboard-scores";
-let allPlayers = [];
+let games = [];
+let categories = [];
+let editingGameId = null;
+let scoresLoaded = false;
 
 function renderScorecard() {
   const table = document.getElementById("scorecard");
@@ -33,7 +35,7 @@ function renderScorecard() {
       </th>
       ${Array.from({ length: 7 }, (_, index) => `
         <td class="score-cell">
-          <input class="score-input" type="number" min="0" step="1" aria-label="Player ${index + 1} ${row.label.toLowerCase()} points" data-player="${index}" data-field="${row.field}">
+          <input class="score-input" type="number" step="1" aria-label="Player ${index + 1} ${row.label.toLowerCase()} points" data-player="${index}" data-field="${row.field}">
         </td>
       `).join("")}
     </tr>
@@ -91,9 +93,29 @@ function renderScores(elementId, scores) {
 }
 
 function renderLeaderboards() {
+  const allPlayers = games.flatMap((game) => game.players);
   const rankedPlayers = [...allPlayers].sort((a, b) => b.total - a.total);
   renderScores("high-scores", rankedPlayers.slice(0, 5));
   renderScores("low-scores", rankedPlayers.slice(-5).reverse());
+}
+
+function renderGameHistory() {
+  const history = document.getElementById("game-history");
+
+  history.innerHTML = games.map((game, index) => {
+    const title = game.date || `Game ${index + 1}`;
+    const playerNames = game.players.map((player) => escapeHTML(player.name)).join(", ");
+    const playerCount = game.players.length;
+    return `
+      <li class="game-history-item">
+        <div class="game-history-details">
+          <p class="game-history-title">${escapeHTML(title)}</p>
+          <p class="game-history-players">${playerCount} ${playerCount === 1 ? "player" : "players"}${playerNames ? ` · ${playerNames}` : ""}</p>
+        </div>
+        <button type="button" data-edit-game="${escapeHTML(game.id)}">Edit</button>
+      </li>
+    `;
+  }).join("") || '<li class="game-history-item">No saved games yet.</li>';
 }
 
 function renderChart(categories) {
@@ -136,18 +158,80 @@ function updateTotals() {
   }
 }
 
+function setFormMode(isEditing) {
+  document.getElementById("entry-mode-label").textContent = isEditing ? "EDIT GAME" : "ADD A GAME";
+  document.getElementById("save-game-label").textContent = isEditing ? "Update game" : "Save game";
+  document.getElementById("cancel-edit").hidden = !isEditing;
+}
+
+function resetScoreForm() {
+  const form = document.getElementById("score-form");
+  form.reset();
+  editingGameId = null;
+  setFormMode(false);
+  updateTotals();
+}
+
+function editGame(gameId) {
+  const game = games.find((item) => item.id === gameId);
+  if (!game) {
+    throw new Error("That game could not be found.");
+  }
+
+  resetScoreForm();
+  editingGameId = game.id;
+  document.querySelector("[data-game-date]").value = game.date;
+  game.players.forEach((player, index) => {
+    document.querySelector(`[data-player-name="${index}"]`).value = player.name;
+    for (const field of pointFields) {
+      document.querySelector(`[data-player="${index}"][data-field="${field}"]`).value = player[field];
+    }
+  });
+  setFormMode(true);
+  updateTotals();
+  document.getElementById("score-form").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function saveGames(nextGames) {
+  const response = await fetch("/api/scores", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ games: nextGames, categories }),
+  });
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || `Server error (${response.status})`);
+  }
+}
+
 function addScoreFormListener() {
   const form = document.getElementById("score-form");
+  const history = document.getElementById("game-history");
 
   form.addEventListener("input", updateTotals);
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
+
+    if (!scoresLoaded) {
+      const errorMessage = document.getElementById("score-error");
+      errorMessage.hidden = false;
+      errorMessage.textContent = "Scores are not loaded yet. Start the server and reload the page.";
+      return;
+    }
+
     const players = [];
-    const gameDate = document.querySelector("[data-game-date]").value;
+    const gameDate = document.querySelector("[data-game-date]").value.trim();
 
     for (let index = 0; index < 7; index += 1) {
       const name = document.querySelector(`[data-player-name="${index}"]`).value.trim();
-      const player = { name, wonder: "", date: gameDate };
+      const previousPlayer = editingGameId
+        ? games.find((game) => game.id === editingGameId)?.players[index]
+        : null;
+      const player = {
+        name,
+        wonder: previousPlayer?.name === name ? previousPlayer.wonder : "",
+      };
       const hasScores = scoreRows.some((row) => (
         document.querySelector(`[data-player="${index}"][data-field="${row.field}"]`).value !== ""
       ));
@@ -176,23 +260,41 @@ function addScoreFormListener() {
       return;
     }
 
-    try {
-      const savedPlayers = JSON.parse(localStorage.getItem(storageKey) || "[]");
-      if (!Array.isArray(savedPlayers)) {
-        throw new Error("Saved scores are not in the expected format.");
-      }
+    const game = {
+      id: editingGameId || crypto.randomUUID(),
+      date: gameDate,
+      players,
+    };
+    const nextGames = editingGameId
+      ? games.map((existing) => existing.id === editingGameId ? game : existing)
+      : [...games, game];
 
-      savedPlayers.push(...players);
-      localStorage.setItem(storageKey, JSON.stringify(savedPlayers));
-      allPlayers.push(...players);
+    try {
+      await saveGames(nextGames);
+      games = nextGames;
       renderLeaderboards();
-      form.reset();
-      updateTotals();
+      renderGameHistory();
+      resetScoreForm();
       document.getElementById("score-error").hidden = true;
     } catch (error) {
       const errorMessage = document.getElementById("score-error");
       errorMessage.hidden = false;
-      errorMessage.textContent = `Score could not be saved. ${error.message}`;
+      errorMessage.textContent = `Game could not be saved. ${error.message}`;
+    }
+  });
+
+  document.getElementById("cancel-edit").addEventListener("click", resetScoreForm);
+  history.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-edit-game]");
+    if (!button) return;
+
+    try {
+      editGame(button.dataset.editGame);
+      document.getElementById("score-error").hidden = true;
+    } catch (error) {
+      const errorMessage = document.getElementById("score-error");
+      errorMessage.hidden = false;
+      errorMessage.textContent = error.message;
     }
   });
 }
@@ -202,7 +304,7 @@ async function loadScores() {
   addScoreFormListener();
   updateTotals();
 
-  const response = await fetch("./scores.json");
+  const response = await fetch("./scores.json", { cache: "no-store" });
 
   if (!response.ok) {
     throw new Error(`Could not load scores.json (${response.status})`);
@@ -210,21 +312,21 @@ async function loadScores() {
 
   const data = await response.json();
 
-  if (!Array.isArray(data.players) || !Array.isArray(data.categories)) {
-    throw new Error("scores.json must include players and categories arrays");
+  if (!Array.isArray(data.games) || !Array.isArray(data.categories)) {
+    throw new Error("scores.json must include games and categories arrays");
   }
 
-  allPlayers = data.players.map((player) => ({
-    ...player,
-    total: calculateTotal(player),
+  categories = data.categories;
+  games = data.games.map((game) => ({
+    ...game,
+    players: game.players.map((player) => ({
+      ...player,
+      total: calculateTotal(player),
+    })),
   }));
-  const savedPlayers = JSON.parse(localStorage.getItem(storageKey) || "[]");
-  if (!Array.isArray(savedPlayers)) {
-    throw new Error("Saved scores are not in the expected format.");
-  }
-  allPlayers.push(...savedPlayers);
-
+  scoresLoaded = true;
   renderLeaderboards();
+  renderGameHistory();
   renderChart(data.categories);
 }
 
