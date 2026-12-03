@@ -99,7 +99,7 @@
       <div class="breakdown-copy">
         <p class="eyebrow">THE PODIUM</p>
         <h2 id="wins-title">Player wins</h2>
-        <p class="breakdown-description">Wins go to the highest score in each saved game. Ties split one win evenly.</p>
+        <p class="breakdown-description">Each player tied for the highest score earns one full win.</p>
         <span class="sample-note"><span class="sample-dot"></span> <span id="wins-chart-note">SAVED GAME WINS</span></span>
       </div>
       <div class="chart-area">
@@ -116,11 +116,44 @@
         </div>
         <span class="sample-note"><span class="sample-dot"></span> <span id="wins-trend-note">CUMULATIVE WINS</span></span>
       </div>
-      <p class="breakdown-description">Total wins accumulated by each player over time. Games without a readable year are excluded.</p>
+      <p class="breakdown-description">Tied players each earn one full win. Games without a readable year are excluded.</p>
       <div class="trend-chart-scroll">
         <svg class="wins-trend-chart" id="wins-trend-chart" viewBox="0 0 680 300" role="img" aria-label="Player wins by year"></svg>
       </div>
       <ul class="chart-legend trend-legend" id="wins-trend-legend" aria-label="Players in wins timeline"></ul>
+    </section>
+
+    <section class="panel outliers-panel" aria-labelledby="outliers-title">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">THE FUN DETAILS</p>
+          <h2 id="outliers-title">Outliers &amp; patterns</h2>
+        </div>
+      </div>
+      <div class="outlier-grid" id="outlier-stats"></div>
+      <div class="player-patterns">
+        <h3>Player signatures</h3>
+        <p class="breakdown-description">Favored card shows each player's highest cumulative category total; winning styles include full credit for tied wins.</p>
+        <div class="player-pattern-scroll">
+          <table class="player-pattern-table">
+            <thead>
+              <tr><th>Player</th><th>Favored card/category</th><th>Favored way of winning</th></tr>
+            </thead>
+            <tbody id="player-patterns"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel player-points-panel" aria-labelledby="player-points-title">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">PLAYER BREAKDOWN</p>
+          <h2 id="player-points-title">Points by player</h2>
+        </div>
+      </div>
+      <p class="breakdown-description">Players are ordered by cumulative total; category totals in each pie run from highest to lowest.</p>
+      <div class="player-pie-grid" id="player-pie-charts"></div>
     </section>
 
     <footer class="footer">

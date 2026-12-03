@@ -11,9 +11,9 @@ const scoreRows = [
   { field: "wonderPoints", label: "Wonder", icon: "◆", style: "wonder" },
   { field: "coinPoints", label: "Coins", icon: "●", style: "coins" },
   { field: "militaryPoints", label: "Military", icon: "⬟", style: "military" },
-  { field: "scientificPoints", label: "Science", icon: "▮", style: "science" },
-  { field: "commercePoints", label: "Commerce", icon: "○", style: "commerce" },
   { field: "civilPoints", label: "Civilian", icon: "▲", style: "civil" },
+  { field: "commercePoints", label: "Commerce", icon: "○", style: "commerce" },
+  { field: "scientificPoints", label: "Science", icon: "▮", style: "science" },
   { field: "guildPoints", label: "Guilds", icon: "★", style: "guild" },
 ];
 const maxPlayers = 5;
@@ -23,7 +23,7 @@ const winPlayers = [
   { name: "Dad", color: "#c84d4d" },
   { name: "Mom", color: "#23395b" },
   { name: "Maya", color: "#82c1e9" },
-  { name: "Elliott", color: "#e5bd45" },
+  { name: "ERA", color: "#e5bd45" },
 ];
 const otherWinPlayer = { name: "Other", color: "#b8b8b0" };
 let games = [];
@@ -374,21 +374,92 @@ function renderChart(categories) {
   }).join("");
 }
 
-function getWinnerShares(game) {
+function renderPlayerPointsCharts() {
+  const chartContainer = document.getElementById("player-pie-charts");
+  const playerNames = ["Mom", "ERA", "EPA", "Maya", "Dad"];
+  const playerTotals = playerNames.map((playerName) => {
+    const canonicalName = getCanonicalPlayerName(playerName);
+    const totals = categories.map((category) => ({
+      ...category,
+      total: games.reduce(
+        (gameTotal, game) => gameTotal + game.players.reduce(
+          (playerTotal, player) => getCanonicalPlayerName(player.name) === canonicalName
+            ? playerTotal + Number(player[category.field] || 0)
+            : playerTotal,
+          0
+        ),
+        0
+      ),
+    }));
+    return {
+      name: canonicalName,
+      totalPoints: totals.reduce((sum, category) => sum + category.total, 0),
+      totals,
+    };
+  }).sort((a, b) => {
+    return b.totalPoints - a.totalPoints;
+  });
+
+  chartContainer.innerHTML = playerTotals.map(({ name, totalPoints, totals }) => {
+    const orderedTotals = [...totals].sort((a, b) => b.total - a.total);
+    const positiveTotal = orderedTotals.reduce((sum, category) => sum + Math.max(category.total, 0), 0);
+    let start = 0;
+    const slices = orderedTotals
+      .filter((category) => category.total > 0)
+      .map((category) => {
+        const end = start + category.total / positiveTotal * 100;
+        const slice = `${category.color} ${start.toFixed(2)}% ${end.toFixed(2)}%`;
+        start = end;
+        return slice;
+      });
+    const chartLabel = `${name} points by category: ${orderedTotals.map(
+      ({ name: categoryName, total }) => `${categoryName} ${Number(total.toFixed(1))} points`
+    ).join(", ")}`;
+
+    return `
+      <article class="player-pie-card">
+        <h3 class="player-pie-heading">
+          <span>${escapeHTML(name)}</span>
+          <span class="player-pie-total">${Number(totalPoints.toFixed(1))} total pts</span>
+        </h3>
+        <div class="player-pie-content">
+          <div
+            class="pie-chart player-pie-chart"
+            style="background: ${slices.length ? `conic-gradient(${slices.join(", ")})` : "#e9e7df"}"
+            role="img"
+            aria-label="${escapeHTML(chartLabel)}"
+          ></div>
+          <ul class="chart-legend player-pie-legend">
+            ${orderedTotals.map((category) => `
+              <li class="legend-item">
+                <span class="legend-swatch" style="background-color: ${category.color}"></span>
+                <span>${escapeHTML(category.name)}</span>
+                <span class="legend-value">${Number(category.total.toFixed(1))} pts</span>
+              </li>
+            `).join("")}
+          </ul>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function getGameWinners(game) {
   if (game.players.length === 0) return [];
 
   const highScore = Math.max(...game.players.map((player) => player.total));
   const winners = game.players.filter((player) => player.total === highScore);
-  const winShare = 1 / winners.length;
 
   return winners.map((winner) => {
-    const rawName = winner.name.trim();
-    const normalizedName = rawName.toLowerCase() === "era" ? "Elliott" : rawName;
-    const knownPlayer = winPlayers.find(
-      (player) => player.name.toLowerCase() === normalizedName.toLowerCase()
-    );
-    return { name: knownPlayer?.name || otherWinPlayer.name, wins: winShare };
+    const name = getCanonicalPlayerName(winner.name);
+    const knownPlayer = winPlayers.find((player) => player.name === name);
+    return { name: knownPlayer?.name || otherWinPlayer.name, wins: 1 };
   });
+}
+
+function getCanonicalPlayerName(playerName) {
+  const name = String(playerName || "").trim();
+  return winPlayers.find((player) => player.name.toLowerCase() === name.toLowerCase())?.name || name;
 }
 
 function getGameYear(dateValue) {
@@ -406,6 +477,40 @@ function getGameYear(dateValue) {
   return year < 50 ? year + 2000 : year + 1900;
 }
 
+function getGameMonth(dateValue) {
+  const date = String(dateValue || "").trim();
+  const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const monthText = date.match(
+    /^(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}\b/i
+  )?.[1];
+  if (monthText) {
+    return monthNames.find((month) => month.toLowerCase().startsWith(monthText.toLowerCase().slice(0, 3)));
+  }
+
+  const numericMonth = date.match(/^(\d{1,2})[/-]\d{1,2}[/-]/)?.[1];
+  return numericMonth ? monthNames[Number(numericMonth) - 1] || null : null;
+}
+
+function getGameResult(game) {
+  if (game.players.length === 0) return null;
+
+  const highScore = Math.max(...game.players.map((player) => player.total));
+  const winners = game.players.filter((player) => player.total === highScore);
+  const nextHighest = game.players
+    .filter((player) => player.total < highScore)
+    .reduce((highest, player) => Math.max(highest, player.total), -Infinity);
+
+  return {
+    highScore,
+    winners,
+    margin: game.players.length > 1
+      ? winners.length > 1
+        ? 0
+        : highScore - (nextHighest === -Infinity ? highScore : nextHighest)
+      : null,
+  };
+}
+
 function renderWinsChart() {
   const chart = document.getElementById("wins-chart");
   const legend = document.getElementById("wins-legend");
@@ -413,11 +518,11 @@ function renderWinsChart() {
   let otherWins = 0;
 
   games.forEach((game) => {
-    getWinnerShares(game).forEach(({ name, wins: winShare }) => {
+    getGameWinners(game).forEach(({ name, wins: winCount }) => {
       if (name === otherWinPlayer.name) {
-        otherWins += winShare;
+        otherWins += winCount;
       } else {
-        wins.set(name, wins.get(name) + winShare);
+        wins.set(name, wins.get(name) + winCount);
       }
     });
   });
@@ -451,7 +556,7 @@ function renderWinsChart() {
       : "No wins recorded yet"
   );
   document.getElementById("wins-chart-note").textContent =
-    `${games.length} SAVED GAME${games.length === 1 ? "" : "S"} · TIES SPLIT`;
+    `${games.length} SAVED GAME${games.length === 1 ? "" : "S"} · TIED PLAYERS EACH GET A FULL WIN`;
   legend.innerHTML = results.map((player) => {
     const share = totalWins ? `${Math.round(player.wins / totalWins * 100)}% · ` : "";
     return `
@@ -488,7 +593,7 @@ function renderWinsTrendChart() {
   const yearlyWins = new Map(years.map((year) => [year, new Map()]));
 
   datedGames.forEach(({ game, year }) => {
-    getWinnerShares(game).forEach(({ name, wins }) => {
+    getGameWinners(game).forEach(({ name, wins }) => {
       const yearWins = yearlyWins.get(year);
       yearWins.set(name, (yearWins.get(name) || 0) + wins);
     });
@@ -519,15 +624,24 @@ function renderWinsTrendChart() {
     ? left + plotWidth / 2
     : left + index / (years.length - 1) * plotWidth;
   const y = (value) => top + plotHeight - value / maxWins * plotHeight;
-  const ticks = Array.from({ length: 5 }, (_, index) => maxWins * index / 4);
+  const tickStep = Math.max(1, Math.ceil(maxWins / 4));
+  const ticks = Array.from(
+    { length: Math.floor(maxWins / tickStep) + 1 },
+    (_, index) => index * tickStep
+  );
+  if (ticks[ticks.length - 1] !== maxWins) ticks.push(maxWins);
   const gridLines = ticks.map((tick) => `
     <line class="line-grid" x1="${left}" y1="${y(tick)}" x2="${width - right}" y2="${y(tick)}"></line>
-    <text class="line-axis-label" x="${left - 10}" y="${y(tick) + 4}" text-anchor="end">${Number(tick.toFixed(1))}</text>
+    <text class="line-axis-label" x="${left - 10}" y="${y(tick) + 4}" text-anchor="end">${tick}</text>
   `).join("");
   const yearLabels = years.map((year, index) => `
     <text class="line-axis-label" x="${x(index)}" y="${height - 18}" text-anchor="middle">${year}</text>
   `).join("");
-  const lines = series.map((player) => {
+  const drawSeries = [
+    ...series.filter((player) => player.name !== "Dad"),
+    ...series.filter((player) => player.name === "Dad"),
+  ];
+  const lines = drawSeries.map((player) => {
     const points = player.values.map((value, index) => `${x(index)},${y(value)}`).join(" ");
     const line = player.values.some((value) => value > 0)
       ? `<polyline class="win-trend-line" points="${points}" stroke="${player.color}"></polyline>`
@@ -539,10 +653,10 @@ function renderWinsTrendChart() {
     return `${line}${markers}`;
   }).join("");
 
-  chart.setAttribute("aria-label", `Cumulative wins from ${firstYear} to ${lastYear}; tied wins are split.`);
+  chart.setAttribute("aria-label", `Cumulative wins from ${firstYear} to ${lastYear}; each tied player receives one full win.`);
   chart.innerHTML = `
     <title>Cumulative player wins by year</title>
-    <desc>Total wins for each player accumulated over time, with ties split evenly.</desc>
+    <desc>Total wins for each player accumulated over time; tied players each receive one full win.</desc>
     ${gridLines}
     <line class="line-axis" x1="${left}" y1="${top}" x2="${left}" y2="${height - bottom}"></line>
     <line class="line-axis" x1="${left}" y1="${height - bottom}" x2="${width - right}" y2="${height - bottom}"></line>
@@ -563,6 +677,98 @@ function renderWinsTrendChart() {
   }).join("");
   document.getElementById("wins-trend-note").textContent =
     `${firstYear}${firstYear === lastYear ? "" : `–${lastYear}`} · CUMULATIVE WINS`;
+}
+
+function renderOutliers() {
+  const gameResults = games
+    .map((game, index) => ({ game, index, result: getGameResult(game) }))
+    .filter(({ result }) => result);
+  const tiedGames = gameResults.filter(({ result }) => result.winners.length > 1).length;
+  const averageHigh = gameResults.length
+    ? gameResults.reduce((sum, { result }) => sum + result.highScore, 0) / gameResults.length
+    : null;
+  const lowestGame = [...gameResults].sort((a, b) => a.result.highScore - b.result.highScore)[0];
+  const score67Count = games.flatMap((game) => game.players).filter((player) => player.total === 67).length;
+  const monthCounts = new Map();
+
+  games.forEach((game) => {
+    const month = getGameMonth(game.date);
+    if (month) monthCounts.set(month, (monthCounts.get(month) || 0) + 1);
+  });
+
+  const mostPlayedCount = Math.max(0, ...monthCounts.values());
+  const mostPlayedMonths = [...monthCounts]
+    .filter(([, count]) => count === mostPlayedCount && count > 0)
+    .map(([month]) => month);
+  const finishes = gameResults.filter(({ result }) => result.margin !== null);
+  const biggestBlowout = [...finishes].sort((a, b) => b.result.margin - a.result.margin)[0];
+  const gameLabel = ({ game, index }) => game.date || `Game ${index + 1}`;
+  const displayScore = (score) => `${Number(score.toFixed(1))} pts`;
+  const statCards = [
+    ["Tied games", String(tiedGames), `of ${gameResults.length} recorded games`],
+    ["Average game high", averageHigh === null ? "—" : displayScore(averageHigh), "Average of each game's top score"],
+    ["Lowest game high", lowestGame ? displayScore(lowestGame.result.highScore) : "—", lowestGame ? gameLabel(lowestGame) : "No games recorded"],
+    ["Most-played month", mostPlayedMonths.length ? mostPlayedMonths.join(" / ") : "—", mostPlayedCount ? `${mostPlayedCount} games played` : "No dated games"],
+    ["67-point scores", score67Count === 2 ? "Twice" : `${score67Count} times`, "Player totals of exactly 67"],
+    ["Biggest margin", biggestBlowout ? displayScore(biggestBlowout.result.margin) : "—", biggestBlowout ? gameLabel(biggestBlowout) : "Need at least two players"],
+  ];
+
+  document.getElementById("outlier-stats").innerHTML = statCards.map(([label, value, detail]) => `
+    <article class="outlier-card">
+      <p class="outlier-label">${escapeHTML(label)}</p>
+      <p class="outlier-value">${escapeHTML(value)}</p>
+      <p class="outlier-detail">${escapeHTML(detail)}</p>
+    </article>
+  `).join("");
+
+  const profiles = new Map();
+  games.forEach((game) => {
+    const result = getGameResult(game);
+    game.players.forEach((player) => {
+      const name = getCanonicalPlayerName(player.name);
+      if (!profiles.has(name)) {
+        profiles.set(name, {
+          name,
+          totals: Object.fromEntries(categories.map((category) => [category.field, 0])),
+          winningTotals: Object.fromEntries(categories.map((category) => [category.field, 0])),
+        });
+      }
+
+      const profile = profiles.get(name);
+      const winCount = result?.winners.includes(player) ? 1 : 0;
+      categories.forEach((category) => {
+        const points = Number(player[category.field] || 0);
+        profile.totals[category.field] += points;
+        profile.winningTotals[category.field] += points * winCount;
+      });
+    });
+  });
+
+  const topCategory = (totals, includePoints = false) => {
+    const entries = categories.map((category) => [category, totals[category.field]]);
+    if (!entries.length || entries.every(([, total]) => total === 0)) return "—";
+    entries.sort((a, b) => b[1] - a[1]);
+    const [category, total] = entries[0];
+    return includePoints
+      ? `${category.name} (${Number(total.toFixed(1))} pts)`
+      : category.name;
+  };
+  const playerPatterns = [...profiles.values()]
+    .sort((a, b) => {
+      const aIndex = winPlayers.findIndex((player) => player.name === a.name);
+      const bIndex = winPlayers.findIndex((player) => player.name === b.name);
+      if (aIndex === -1 && bIndex === -1) return a.name.localeCompare(b.name);
+      if (aIndex === -1) return 1;
+      if (bIndex === -1) return -1;
+      return aIndex - bIndex;
+    });
+  document.getElementById("player-patterns").innerHTML = playerPatterns.map((player) => `
+    <tr>
+      <th scope="row">${escapeHTML(player.name)}</th>
+      <td>${escapeHTML(topCategory(player.totals, true))}</td>
+      <td>${escapeHTML(topCategory(player.winningTotals))}</td>
+    </tr>
+  `).join("") || '<tr><td colspan="3">No player scores recorded yet.</td></tr>';
 }
 
 function updateTotals() {
@@ -650,6 +856,8 @@ async function deleteGame(gameId) {
   renderChart(categories);
   renderWinsChart();
   renderWinsTrendChart();
+  renderOutliers();
+  renderPlayerPointsCharts();
 }
 
 function addScoreFormListener() {
@@ -733,6 +941,8 @@ function addScoreFormListener() {
       renderChart(categories);
       renderWinsChart();
       renderWinsTrendChart();
+      renderOutliers();
+      renderPlayerPointsCharts();
       resetScoreForm();
       document.getElementById("score-error").hidden = true;
     } catch (error) {
@@ -802,6 +1012,8 @@ async function loadScores() {
   renderChart(categories);
   renderWinsChart();
   renderWinsTrendChart();
+  renderOutliers();
+  renderPlayerPointsCharts();
 }
 
 loadScores().catch((error) => {

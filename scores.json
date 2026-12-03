@@ -2,7 +2,7 @@
   "games": [
     {
       "id": "c8cc855b-5c95-4eb4-879c-8c23f2617b00",
-      "date": "Nov 26 26",
+      "date": "Nov 26, 26",
       "players": [
         {
           "name": "Dad",
@@ -68,7 +68,7 @@
     },
     {
       "id": "eb2bbb67-9a44-4f81-b8cc-298fac7695fd",
-      "date": "Aug 8 26",
+      "date": "Aug 8, 26",
       "players": [
         {
           "name": "EPA",
@@ -134,7 +134,7 @@
     },
     {
       "id": "172d8867-f164-4748-bb9e-f6416458fb14",
-      "date": "May 10 26",
+      "date": "May 10, 26",
       "players": [
         {
           "name": "Mom",
@@ -200,7 +200,7 @@
     },
     {
       "id": "cb14a4c6-b44a-4667-b7a0-d10944a39486",
-      "date": "Mar 1 26",
+      "date": "Mar 1, 26",
       "players": [
         {
           "name": "Mom",
@@ -215,7 +215,7 @@
           "total": 49
         },
         {
-          "name": "EAR",
+          "name": "ERA",
           "wonder": "",
           "wonderPoints": 10,
           "coinPoints": 9,
@@ -266,7 +266,7 @@
     },
     {
       "id": "d0781160-97ca-4bda-9417-20609626cc8a",
-      "date": "Dec 31 25",
+      "date": "Dec 31, 25",
       "players": [
         {
           "name": "Mom",
@@ -332,7 +332,7 @@
     },
     {
       "id": "be088f03-3396-4da9-b325-4ddc39f2a365",
-      "date": "Dec 25 2025",
+      "date": "Dec 25, 2025",
       "players": [
         {
           "name": "Mom",
@@ -398,7 +398,7 @@
     },
     {
       "id": "34ac0543-9d63-4db4-9b7d-31b88cf0eab2",
-      "date": "Jan 18 2025",
+      "date": "Jan 18, 2025",
       "players": [
         {
           "name": "Mom",
@@ -464,7 +464,7 @@
     },
     {
       "id": "e5089a24-d8cd-47c5-b3e5-ef2f2f2e7125",
-      "date": "Dec 25 2024",
+      "date": "Dec 25, 2024",
       "players": [
         {
           "name": "Mom",
