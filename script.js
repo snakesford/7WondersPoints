@@ -318,28 +318,52 @@ function renderGameHistory() {
 function renderChart(categories) {
   const chart = document.getElementById("score-chart");
   const legend = document.getElementById("chart-legend");
+  const chartNote = document.getElementById("chart-note");
+  const totals = categories.map((category) => ({
+    ...category,
+    total: games.reduce(
+      (gameTotal, game) => gameTotal + game.players.reduce(
+        (playerTotal, player) => playerTotal + Number(player[category.field] || 0),
+        0
+      ),
+      0
+    ),
+  }));
+  const positiveTotal = totals.reduce((sum, category) => sum + Math.max(category.total, 0), 0);
   let start = 0;
 
-  const slices = categories.map((category) => {
-    const end = start + category.value;
-    const slice = `${category.color} ${start}% ${end}%`;
-    start = end;
-    return slice;
-  });
+  const slices = totals
+    .filter((category) => category.total > 0)
+    .map((category) => {
+      const end = start + category.total / positiveTotal * 100;
+      const slice = `${category.color} ${start.toFixed(2)}% ${end.toFixed(2)}%`;
+      start = end;
+      return slice;
+    });
 
-  chart.style.background = `conic-gradient(${slices.join(", ")})`;
+  chart.style.background = slices.length
+    ? `conic-gradient(${slices.join(", ")})`
+    : "conic-gradient(#e9e7df 0% 100%)";
   chart.setAttribute(
     "aria-label",
-    `Pie chart: ${categories.map(({ name, value }) => `${name} ${value}%`).join(", ")}`
+    positiveTotal
+      ? `Pie chart of positive net score points: ${totals.map(({ name, total }) => `${name} ${total} points`).join(", ")}`
+      : "No positive score points in saved games yet"
   );
 
-  legend.innerHTML = categories.map((category) => `
+  chartNote.textContent = `${games.length} SAVED GAME${games.length === 1 ? "" : "S"} · NEGATIVE NETS EXCLUDED FROM PIE`;
+  legend.innerHTML = totals.map((category) => {
+    const share = positiveTotal && category.total > 0
+      ? `${Math.round(category.total / positiveTotal * 100)}% · `
+      : "";
+    return `
     <li class="legend-item">
       <span class="legend-swatch" style="background-color: ${category.color}"></span>
       <span>${escapeHTML(category.name)}</span>
-      <span class="legend-value">${category.value}%</span>
+      <span class="legend-value">${share}${category.total} pts</span>
     </li>
-  `).join("");
+  `;
+  }).join("");
 }
 
 function updateTotals() {
@@ -424,6 +448,7 @@ async function deleteGame(gameId) {
   }
   renderLeaderboards();
   renderGameHistory();
+  renderChart(categories);
 }
 
 function addScoreFormListener() {
@@ -504,6 +529,7 @@ function addScoreFormListener() {
       games = nextGames;
       renderLeaderboards();
       renderGameHistory();
+      renderChart(categories);
       resetScoreForm();
       document.getElementById("score-error").hidden = true;
     } catch (error) {
@@ -570,7 +596,7 @@ async function loadScores() {
   scoresLoaded = true;
   renderLeaderboards();
   renderGameHistory();
-  renderChart(data.categories);
+  renderChart(categories);
 }
 
 loadScores().catch((error) => {

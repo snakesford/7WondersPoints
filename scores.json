@@ -915,29 +915,39 @@
   ],
   "categories": [
     {
-      "name": "Civilian",
-      "value": 32,
-      "color": "#526b55"
-    },
-    {
-      "name": "Science",
-      "value": 24,
+      "name": "Wonder",
+      "field": "wonderPoints",
       "color": "#c69b4c"
     },
     {
-      "name": "Commerce",
-      "value": 20,
-      "color": "#879783"
-    },
-    {
-      "name": "Military",
-      "value": 14,
+      "name": "Coins",
+      "field": "coinPoints",
       "color": "#d1b987"
     },
     {
-      "name": "Guilds & other",
-      "value": 10,
-      "color": "#bec7b6"
+      "name": "Military",
+      "field": "militaryPoints",
+      "color": "#aa655e"
+    },
+    {
+      "name": "Science",
+      "field": "scientificPoints",
+      "color": "#6684a0"
+    },
+    {
+      "name": "Commerce",
+      "field": "commercePoints",
+      "color": "#d19743"
+    },
+    {
+      "name": "Civilian",
+      "field": "civilPoints",
+      "color": "#6e8c5c"
+    },
+    {
+      "name": "Guilds",
+      "field": "guildPoints",
+      "color": "#886394"
     }
   ]
 }

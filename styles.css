@@ -592,13 +592,7 @@ h2 {
   height: 154px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: conic-gradient(
-    #526b55 0% 32%,
-    #c69b4c 32% 56%,
-    #879783 56% 76%,
-    #d1b987 76% 90%,
-    #bec7b6 90% 100%
-  );
+  background: #e9e7df;
   position: relative;
 }
 
