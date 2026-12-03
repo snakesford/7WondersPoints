@@ -549,6 +549,92 @@ h2 {
   padding: 25px 28px;
 }
 
+.trend-panel {
+  margin-top: 18px;
+  padding: 25px 28px;
+}
+
+.trend-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.trend-heading .eyebrow {
+  margin-bottom: 5px;
+  font-size: 8px;
+}
+
+.trend-panel > .breakdown-description {
+  max-width: none;
+  margin: 0 0 14px;
+}
+
+.trend-chart-scroll {
+  overflow-x: auto;
+}
+
+.wins-trend-chart {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+}
+
+.line-grid {
+  stroke: #e9e7df;
+  stroke-width: 1;
+}
+
+.line-axis {
+  stroke: #aaa99f;
+  stroke-width: 1;
+}
+
+.line-axis-label,
+.line-axis-title {
+  fill: #77796f;
+  font-family: var(--sans);
+  font-size: 11px;
+}
+
+.line-axis-title {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.win-trend-line {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.win-trend-point {
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+
+.line-empty {
+  fill: #898b81;
+  font-family: var(--sans);
+  font-size: 13px;
+}
+
+.chart-legend.trend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 12px;
+}
+
+.trend-legend .legend-item {
+  grid-template-columns: 8px auto auto;
+  gap: 6px;
+}
+
 .breakdown-copy .eyebrow {
   font-size: 8px;
 }
@@ -682,6 +768,16 @@ h2 {
     gap: 23px;
     margin-top: 12px;
     padding: 22px 20px;
+  }
+
+  .trend-panel {
+    margin-top: 12px;
+    padding: 22px 20px;
+  }
+
+  .trend-heading {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .entry-panel {

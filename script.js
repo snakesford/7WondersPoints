@@ -25,6 +25,7 @@ const winPlayers = [
   { name: "Maya", color: "#82c1e9" },
   { name: "Elliott", color: "#e5bd45" },
 ];
+const otherWinPlayer = { name: "Other", color: "#b8b8b0" };
 let games = [];
 let categories = [];
 let editingGameId = null;
@@ -373,6 +374,38 @@ function renderChart(categories) {
   }).join("");
 }
 
+function getWinnerShares(game) {
+  if (game.players.length === 0) return [];
+
+  const highScore = Math.max(...game.players.map((player) => player.total));
+  const winners = game.players.filter((player) => player.total === highScore);
+  const winShare = 1 / winners.length;
+
+  return winners.map((winner) => {
+    const rawName = winner.name.trim();
+    const normalizedName = rawName.toLowerCase() === "era" ? "Elliott" : rawName;
+    const knownPlayer = winPlayers.find(
+      (player) => player.name.toLowerCase() === normalizedName.toLowerCase()
+    );
+    return { name: knownPlayer?.name || otherWinPlayer.name, wins: winShare };
+  });
+}
+
+function getGameYear(dateValue) {
+  const date = String(dateValue || "").trim();
+  const isoYear = date.match(/^(\d{4})-\d{1,2}-\d{1,2}/)?.[1];
+  const monthYear = date.match(
+    /^(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+(\d{2}|\d{4})\b/i
+  )?.[1];
+  const numericYear = date.match(/^\d{1,2}[/-]\d{1,2}[/-](\d{2}|\d{4})\b/)?.[1];
+  const yearText = isoYear || monthYear || numericYear;
+  if (!yearText) return null;
+
+  const year = Number(yearText);
+  if (yearText.length === 4) return year;
+  return year < 50 ? year + 2000 : year + 1900;
+}
+
 function renderWinsChart() {
   const chart = document.getElementById("wins-chart");
   const legend = document.getElementById("wins-legend");
@@ -380,21 +413,11 @@ function renderWinsChart() {
   let otherWins = 0;
 
   games.forEach((game) => {
-    if (game.players.length === 0) return;
-
-    const highScore = Math.max(...game.players.map((player) => player.total));
-    const winners = game.players.filter((player) => player.total === highScore);
-    const winShare = 1 / winners.length;
-
-    winners.forEach((winner) => {
-      const name = winner.name.trim().toLowerCase() === "era" ? "Elliott" : winner.name;
-      const knownPlayer = winPlayers.find(
-        (player) => player.name.toLowerCase() === name.trim().toLowerCase()
-      );
-      if (knownPlayer) {
-        wins.set(knownPlayer.name, wins.get(knownPlayer.name) + winShare);
-      } else {
+    getWinnerShares(game).forEach(({ name, wins: winShare }) => {
+      if (name === otherWinPlayer.name) {
         otherWins += winShare;
+      } else {
+        wins.set(name, wins.get(name) + winShare);
       }
     });
   });
@@ -439,6 +462,107 @@ function renderWinsChart() {
       </li>
     `;
   }).join("");
+}
+
+function renderWinsTrendChart() {
+  const chart = document.getElementById("wins-trend-chart");
+  const legend = document.getElementById("wins-trend-legend");
+  const datedGames = games
+    .map((game) => ({ game, year: getGameYear(game.date) }))
+    .filter(({ year }) => year !== null);
+  const allYears = datedGames.map(({ year }) => year);
+
+  if (allYears.length === 0) {
+    chart.setAttribute("aria-label", "No dated games available for the wins timeline");
+    chart.innerHTML = '<text class="line-empty" x="50%" y="50%" text-anchor="middle">No dated games yet</text>';
+    legend.innerHTML = winPlayers.map((player) => `
+      <li class="legend-item"><span class="legend-swatch" style="background-color: ${player.color}"></span><span>${player.name}</span><span class="legend-value">0 wins</span></li>
+    `).join("");
+    document.getElementById("wins-trend-note").textContent = "ADD GAME DATES TO SEE YEARLY WINS";
+    return;
+  }
+
+  const firstYear = Math.min(...allYears);
+  const lastYear = Math.max(...allYears);
+  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index);
+  const yearlyWins = new Map(years.map((year) => [year, new Map()]));
+
+  datedGames.forEach(({ game, year }) => {
+    getWinnerShares(game).forEach(({ name, wins }) => {
+      const yearWins = yearlyWins.get(year);
+      yearWins.set(name, (yearWins.get(name) || 0) + wins);
+    });
+  });
+
+  const hasOtherWins = [...yearlyWins.values()].some((yearWins) => yearWins.has(otherWinPlayer.name));
+  const players = hasOtherWins ? [...winPlayers, otherWinPlayer] : winPlayers;
+  const series = players.map((player) => {
+    let total = 0;
+    return {
+      ...player,
+      values: years.map((year) => {
+        total += yearlyWins.get(year).get(player.name) || 0;
+        return total;
+      }),
+    };
+  });
+  const maxWins = Math.max(1, Math.ceil(Math.max(...series.flatMap((player) => player.values))));
+  const width = 680;
+  const height = 300;
+  const left = 58;
+  const right = 18;
+  const top = 18;
+  const bottom = 48;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const x = (index) => years.length === 1
+    ? left + plotWidth / 2
+    : left + index / (years.length - 1) * plotWidth;
+  const y = (value) => top + plotHeight - value / maxWins * plotHeight;
+  const ticks = Array.from({ length: 5 }, (_, index) => maxWins * index / 4);
+  const gridLines = ticks.map((tick) => `
+    <line class="line-grid" x1="${left}" y1="${y(tick)}" x2="${width - right}" y2="${y(tick)}"></line>
+    <text class="line-axis-label" x="${left - 10}" y="${y(tick) + 4}" text-anchor="end">${Number(tick.toFixed(1))}</text>
+  `).join("");
+  const yearLabels = years.map((year, index) => `
+    <text class="line-axis-label" x="${x(index)}" y="${height - 18}" text-anchor="middle">${year}</text>
+  `).join("");
+  const lines = series.map((player) => {
+    const points = player.values.map((value, index) => `${x(index)},${y(value)}`).join(" ");
+    const line = player.values.some((value) => value > 0)
+      ? `<polyline class="win-trend-line" points="${points}" stroke="${player.color}"></polyline>`
+      : "";
+    const markers = player.values.map((value, index) => value > 0
+      ? `<circle class="win-trend-point" cx="${x(index)}" cy="${y(value)}" r="4" fill="${player.color}"></circle>`
+      : ""
+    ).join("");
+    return `${line}${markers}`;
+  }).join("");
+
+  chart.setAttribute("aria-label", `Cumulative wins from ${firstYear} to ${lastYear}; tied wins are split.`);
+  chart.innerHTML = `
+    <title>Cumulative player wins by year</title>
+    <desc>Total wins for each player accumulated over time, with ties split evenly.</desc>
+    ${gridLines}
+    <line class="line-axis" x1="${left}" y1="${top}" x2="${left}" y2="${height - bottom}"></line>
+    <line class="line-axis" x1="${left}" y1="${height - bottom}" x2="${width - right}" y2="${height - bottom}"></line>
+    ${yearLabels}
+    ${lines}
+    <text class="line-axis-title" x="16" y="${top + plotHeight / 2}" text-anchor="middle" transform="rotate(-90 16 ${top + plotHeight / 2})">Total wins</text>
+    <text class="line-axis-title" x="${left + plotWidth / 2}" y="${height - 2}" text-anchor="middle">Year</text>
+  `;
+  legend.innerHTML = series.map((player) => {
+    const total = player.values.reduce((sum, value) => sum + value, 0);
+    return `
+      <li class="legend-item">
+        <span class="legend-swatch" style="background-color: ${player.color}"></span>
+        <span>${escapeHTML(player.name)}</span>
+        <span class="legend-value">${total} wins</span>
+      </li>
+    `;
+  }).join("");
+  document.getElementById("wins-trend-note").textContent =
+    `${firstYear}${firstYear === lastYear ? "" : `–${lastYear}`} · CUMULATIVE WINS`;
 }
 
 function updateTotals() {
@@ -525,6 +649,7 @@ async function deleteGame(gameId) {
   renderGameHistory();
   renderChart(categories);
   renderWinsChart();
+  renderWinsTrendChart();
 }
 
 function addScoreFormListener() {
@@ -607,6 +732,7 @@ function addScoreFormListener() {
       renderGameHistory();
       renderChart(categories);
       renderWinsChart();
+      renderWinsTrendChart();
       resetScoreForm();
       document.getElementById("score-error").hidden = true;
     } catch (error) {
@@ -675,6 +801,7 @@ async function loadScores() {
   renderGameHistory();
   renderChart(categories);
   renderWinsChart();
+  renderWinsTrendChart();
 }
 
 loadScores().catch((error) => {

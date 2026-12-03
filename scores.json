@@ -927,27 +927,27 @@
     {
       "name": "Military",
       "field": "militaryPoints",
-      "color": "#aa655e"
+      "color": "#B83B32"
     },
     {
       "name": "Science",
       "field": "scientificPoints",
-      "color": "#6684a0"
+      "color": "#528C45"
     },
     {
       "name": "Commerce",
       "field": "commercePoints",
-      "color": "#d19743"
+      "color": "#D4AC35"
     },
     {
       "name": "Civilian",
       "field": "civilPoints",
-      "color": "#6e8c5c"
+      "color": "#3278A8"
     },
     {
       "name": "Guilds",
       "field": "guildPoints",
-      "color": "#886394"
+      "color": "#805493"
     }
   ]
 }
