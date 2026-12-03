@@ -16,14 +16,79 @@ const scoreRows = [
   { field: "civilPoints", label: "Civilian", icon: "▲", style: "civil" },
   { field: "guildPoints", label: "Guilds", icon: "★", style: "guild" },
 ];
+const maxPlayers = 5;
+const defaultPlayerNames = ["Mom", "ERA", "EPA", "Maya", "Dad"];
 let games = [];
 let categories = [];
 let editingGameId = null;
 let scoresLoaded = false;
+let selectionAnchor = null;
+let selectionFocus = null;
+let selectingCells = false;
+
+function getCellPosition(input) {
+  return {
+    row: scoreRows.findIndex((row) => row.field === input.dataset.field),
+    column: Number(input.dataset.player),
+  };
+}
+
+function setCellSelection(table, anchor, focus) {
+  selectionAnchor = anchor;
+  selectionFocus = focus;
+
+  const top = Math.min(anchor.row, focus.row);
+  const bottom = Math.max(anchor.row, focus.row);
+  const left = Math.min(anchor.column, focus.column);
+  const right = Math.max(anchor.column, focus.column);
+
+  table.querySelectorAll(".score-input").forEach((input) => {
+    const position = getCellPosition(input);
+    input.classList.toggle(
+      "range-selected",
+      position.row >= top &&
+        position.row <= bottom &&
+        position.column >= left &&
+        position.column <= right
+    );
+  });
+}
+
+function copyCellSelection(event, table, clearCells) {
+  if (!selectionAnchor || !selectionFocus || !event.clipboardData) {
+    return false;
+  }
+
+  const top = Math.min(selectionAnchor.row, selectionFocus.row);
+  const bottom = Math.max(selectionAnchor.row, selectionFocus.row);
+  const left = Math.min(selectionAnchor.column, selectionFocus.column);
+  const right = Math.max(selectionAnchor.column, selectionFocus.column);
+  if (top === bottom && left === right) {
+    return false;
+  }
+
+  const values = [];
+  for (let row = top; row <= bottom; row += 1) {
+    const rowValues = [];
+    for (let column = left; column <= right; column += 1) {
+      const input = table.querySelector(
+        `.score-input[data-player="${column}"][data-field="${scoreRows[row].field}"]`
+      );
+      rowValues.push(input.value);
+      if (clearCells) input.value = "";
+    }
+    values.push(rowValues.join("\t"));
+  }
+
+  event.clipboardData.setData("text/plain", values.join("\n"));
+  event.preventDefault();
+  if (clearCells) updateTotals();
+  return true;
+}
 
 function renderScorecard() {
   const table = document.getElementById("scorecard");
-  const playerColumns = Array.from({ length: 7 }, (_, index) => `
+  const playerColumns = Array.from({ length: maxPlayers }, (_, index) => `
     <th scope="col">
       <input class="player-name-input" type="text" maxlength="40" aria-label="Player ${index + 1} name" data-player-name="${index}">
     </th>
@@ -33,14 +98,14 @@ function renderScorecard() {
       <th scope="row" class="category-cell category-${row.style}" aria-label="${row.label} points">
         <span class="category-icon" aria-hidden="true">${row.icon}</span>
       </th>
-      ${Array.from({ length: 7 }, (_, index) => `
+      ${Array.from({ length: maxPlayers }, (_, index) => `
         <td class="score-cell">
           <input class="score-input" type="number" step="1" aria-label="Player ${index + 1} ${row.label.toLowerCase()} points" data-player="${index}" data-field="${row.field}">
         </td>
       `).join("")}
     </tr>
   `).join("");
-  const totals = Array.from({ length: 7 }, (_, index) => `
+  const totals = Array.from({ length: maxPlayers }, (_, index) => `
     <td class="score-total-cell"><output data-player-total="${index}" aria-label="Player ${index + 1} total points"></output></td>
   `).join("");
 
@@ -64,6 +129,135 @@ function renderScorecard() {
       </tr>
     </tbody>
   `;
+
+  table.addEventListener("keydown", (event) => {
+    const input = event.target.closest(".score-input");
+    if (!input) {
+      return;
+    }
+
+    const directions = {
+      ArrowUp: [-1, 0],
+      ArrowDown: [1, 0],
+      ArrowLeft: [0, -1],
+      ArrowRight: [0, 1],
+    };
+    const direction = directions[event.key];
+    if (!direction) {
+      return;
+    }
+
+    const current = getCellPosition(input);
+    if (event.shiftKey) {
+      event.preventDefault();
+      const anchor = selectionAnchor || current;
+      const focus = selectionFocus || current;
+      const next = {
+        row: focus.row + direction[0],
+        column: focus.column + direction[1],
+      };
+      if (next.row < 0 || next.row >= scoreRows.length || next.column < 0 || next.column >= maxPlayers) {
+        return;
+      }
+
+      setCellSelection(table, anchor, next);
+      table.querySelector(
+        `.score-input[data-player="${next.column}"][data-field="${scoreRows[next.row].field}"]`
+      ).focus();
+      return;
+    }
+
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
+      return;
+    }
+
+    event.preventDefault();
+    const nextRow = current.row + direction[0];
+    if (nextRow < 0 || nextRow >= scoreRows.length) {
+      return;
+    }
+
+    const next = { row: nextRow, column: current.column };
+    setCellSelection(table, next, next);
+    table.querySelector(
+      `.score-input[data-player="${next.column}"][data-field="${scoreRows[next.row].field}"]`
+    ).focus();
+  });
+
+  table.addEventListener("pointerdown", (event) => {
+    const input = event.target.closest(".score-input");
+    if (!input) return;
+
+    const position = getCellPosition(input);
+    const anchor = event.shiftKey && selectionAnchor ? selectionAnchor : position;
+    selectingCells = true;
+    setCellSelection(table, anchor, position);
+  });
+
+  table.addEventListener("pointerover", (event) => {
+    if (!selectingCells) return;
+    const input = event.target.closest(".score-input");
+    if (!input) return;
+
+    setCellSelection(table, selectionAnchor, getCellPosition(input));
+  });
+
+  window.addEventListener("pointerup", () => {
+    selectingCells = false;
+  });
+
+  table.addEventListener("copy", (event) => {
+    copyCellSelection(event, table, false);
+  });
+
+  table.addEventListener("cut", (event) => {
+    copyCellSelection(event, table, true);
+  });
+
+  table.addEventListener("paste", (event) => {
+    const target = event.target.closest(".score-input");
+    const text = event.clipboardData?.getData("text/plain");
+    if (!target || !text || !/[\t\r\n]/.test(text)) {
+      return;
+    }
+
+    event.preventDefault();
+    const startRow = scoreRows.findIndex((row) => row.field === target.dataset.field);
+    const startColumn = Number(target.dataset.player);
+    const rows = text.replace(/(?:\r?\n)+$/, "").split(/\r?\n/).map((row) => row.split("\t"));
+    const values = [];
+
+    for (let rowOffset = 0; rowOffset < rows.length; rowOffset += 1) {
+      for (let columnOffset = 0; columnOffset < rows[rowOffset].length; columnOffset += 1) {
+        const rowIndex = startRow + rowOffset;
+        const columnIndex = startColumn + columnOffset;
+        if (rowIndex >= scoreRows.length || columnIndex >= maxPlayers) {
+          continue;
+        }
+
+        const value = rows[rowOffset][columnOffset].trim();
+        if (value !== "" && !Number.isFinite(Number(value))) {
+          const errorMessage = document.getElementById("score-error");
+          errorMessage.hidden = false;
+          errorMessage.textContent = "Paste only numeric scores into the score sheet.";
+          return;
+        }
+
+        values.push({
+          input: table.querySelector(
+            `.score-input[data-player="${columnIndex}"][data-field="${scoreRows[rowIndex].field}"]`
+          ),
+          value,
+        });
+      }
+    }
+
+    values.forEach(({ input, value }) => {
+      input.value = value;
+    });
+    updateTotals();
+    document.getElementById("score-error").hidden = true;
+  });
 }
 
 function calculateTotal(player) {
@@ -112,7 +306,10 @@ function renderGameHistory() {
           <p class="game-history-title">${escapeHTML(title)}</p>
           <p class="game-history-players">${playerCount} ${playerCount === 1 ? "player" : "players"}${playerNames ? ` · ${playerNames}` : ""}</p>
         </div>
-        <button type="button" data-edit-game="${escapeHTML(game.id)}">Edit</button>
+        <div class="game-history-actions">
+          <button type="button" data-edit-game="${escapeHTML(game.id)}">Edit</button>
+          <button class="delete-game-button" type="button" data-delete-game="${escapeHTML(game.id)}">Delete</button>
+        </div>
       </li>
     `;
   }).join("") || '<li class="game-history-item">No saved games yet.</li>';
@@ -146,7 +343,7 @@ function renderChart(categories) {
 }
 
 function updateTotals() {
-  for (let index = 0; index < 7; index += 1) {
+  for (let index = 0; index < maxPlayers; index += 1) {
     const inputs = scoreRows.map((row) => document.querySelector(
       `[data-player="${index}"][data-field="${row.field}"]`
     ));
@@ -164,11 +361,16 @@ function setFormMode(isEditing) {
   document.getElementById("cancel-edit").hidden = !isEditing;
 }
 
-function resetScoreForm() {
+function resetScoreForm(useDefaultNames = true) {
   const form = document.getElementById("score-form");
   form.reset();
   editingGameId = null;
   setFormMode(false);
+  if (useDefaultNames) {
+    defaultPlayerNames.forEach((name, index) => {
+      document.querySelector(`[data-player-name="${index}"]`).value = name;
+    });
+  }
   updateTotals();
 }
 
@@ -178,7 +380,7 @@ function editGame(gameId) {
     throw new Error("That game could not be found.");
   }
 
-  resetScoreForm();
+  resetScoreForm(false);
   editingGameId = game.id;
   document.querySelector("[data-game-date]").value = game.date;
   game.players.forEach((player, index) => {
@@ -205,6 +407,25 @@ async function saveGames(nextGames) {
   }
 }
 
+async function deleteGame(gameId) {
+  const game = games.find((item) => item.id === gameId);
+  if (!game) {
+    throw new Error("That game could not be found.");
+  }
+  if (!window.confirm("Delete this game from scores.json? This cannot be undone.")) {
+    return;
+  }
+
+  const nextGames = games.filter((item) => item.id !== gameId);
+  await saveGames(nextGames);
+  games = nextGames;
+  if (editingGameId === gameId) {
+    resetScoreForm();
+  }
+  renderLeaderboards();
+  renderGameHistory();
+}
+
 function addScoreFormListener() {
   const form = document.getElementById("score-form");
   const history = document.getElementById("game-history");
@@ -222,8 +443,17 @@ function addScoreFormListener() {
 
     const players = [];
     const gameDate = document.querySelector("[data-game-date]").value.trim();
+    const hasAnyScores = [...document.querySelectorAll(".score-input")]
+      .some((input) => input.value !== "");
 
-    for (let index = 0; index < 7; index += 1) {
+    if (!hasAnyScores) {
+      const errorMessage = document.getElementById("score-error");
+      errorMessage.hidden = false;
+      errorMessage.textContent = "Enter at least one score before saving.";
+      return;
+    }
+
+    for (let index = 0; index < maxPlayers; index += 1) {
       const name = document.querySelector(`[data-player-name="${index}"]`).value.trim();
       const previousPlayer = editingGameId
         ? games.find((game) => game.id === editingGameId)?.players[index]
@@ -284,12 +514,25 @@ function addScoreFormListener() {
   });
 
   document.getElementById("cancel-edit").addEventListener("click", resetScoreForm);
-  history.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-edit-game]");
-    if (!button) return;
+  history.addEventListener("click", async (event) => {
+    const deleteButton = event.target.closest("[data-delete-game]");
+    if (deleteButton) {
+      try {
+        await deleteGame(deleteButton.dataset.deleteGame);
+        document.getElementById("score-error").hidden = true;
+      } catch (error) {
+        const errorMessage = document.getElementById("score-error");
+        errorMessage.hidden = false;
+        errorMessage.textContent = `Game could not be deleted. ${error.message}`;
+      }
+      return;
+    }
+
+    const editButton = event.target.closest("[data-edit-game]");
+    if (!editButton) return;
 
     try {
-      editGame(button.dataset.editGame);
+      editGame(editButton.dataset.editGame);
       document.getElementById("score-error").hidden = true;
     } catch (error) {
       const errorMessage = document.getElementById("score-error");
@@ -302,7 +545,7 @@ function addScoreFormListener() {
 async function loadScores() {
   renderScorecard();
   addScoreFormListener();
-  updateTotals();
+  resetScoreForm();
 
   const response = await fetch("./scores.json", { cache: "no-store" });
 

@@ -187,7 +187,7 @@ h1 {
 
 .scorecard {
   width: 100%;
-  min-width: 940px;
+  min-width: 760px;
   border-collapse: collapse;
   table-layout: fixed;
 }
@@ -308,6 +308,15 @@ h1 {
   background: #f5f7f2;
 }
 
+.score-input.range-selected {
+  background: #e4eadf;
+  box-shadow: inset 0 0 0 1px #526b5580;
+}
+
+.score-input.range-selected:focus {
+  background: #dce5d6;
+}
+
 .score-total-cell {
   background: #f3f1ea;
   color: var(--green);
@@ -415,8 +424,13 @@ h1 {
   white-space: nowrap;
 }
 
-.game-history-item button {
+.game-history-actions {
+  display: flex;
   flex: 0 0 auto;
+  gap: 8px;
+}
+
+.game-history-item button {
   padding: 7px 12px;
   border: 1px solid #d9d5cb;
   border-radius: 3px;
@@ -428,6 +442,15 @@ h1 {
 
 .game-history-item button:hover {
   background: #f3f1ea;
+}
+
+.game-history-item .delete-game-button {
+  border-color: #e7d5d1;
+  color: #9b4138;
+}
+
+.game-history-item .delete-game-button:hover {
+  background: #fbf0ee;
 }
 
 .leaderboard-panel {

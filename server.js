@@ -7,6 +7,7 @@ const root = __dirname;
 const scoresPath = path.join(root, "scores.json");
 const port = Number(process.env.PORT || 3000);
 const maxBodyBytes = 1024 * 1024;
+const maxPlayers = 5;
 const pointFields = [
   "wonderPoints",
   "coinPoints",
@@ -68,9 +69,9 @@ function validateScores(data) {
       ids.has(game.id) ||
       typeof game.date !== "string" ||
       !Array.isArray(game.players) ||
-      game.players.length > 7
+      game.players.length > maxPlayers
     ) {
-      throw Object.assign(new Error("Each game needs a unique ID, date, and up to seven players."), { statusCode: 400 });
+      throw Object.assign(new Error(`Each game needs a unique ID, date, and up to ${maxPlayers} players.`), { statusCode: 400 });
     }
     ids.add(game.id);
 
