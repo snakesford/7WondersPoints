@@ -18,6 +18,13 @@ const scoreRows = [
 ];
 const maxPlayers = 5;
 const defaultPlayerNames = ["Mom", "ERA", "EPA", "Maya", "Dad"];
+const winPlayers = [
+  { name: "EPA", color: "#4f6b3f" },
+  { name: "Dad", color: "#c84d4d" },
+  { name: "Mom", color: "#23395b" },
+  { name: "Maya", color: "#82c1e9" },
+  { name: "Elliott", color: "#e5bd45" },
+];
 let games = [];
 let categories = [];
 let editingGameId = null;
@@ -366,6 +373,74 @@ function renderChart(categories) {
   }).join("");
 }
 
+function renderWinsChart() {
+  const chart = document.getElementById("wins-chart");
+  const legend = document.getElementById("wins-legend");
+  const wins = new Map(winPlayers.map((player) => [player.name, 0]));
+  let otherWins = 0;
+
+  games.forEach((game) => {
+    if (game.players.length === 0) return;
+
+    const highScore = Math.max(...game.players.map((player) => player.total));
+    const winners = game.players.filter((player) => player.total === highScore);
+    const winShare = 1 / winners.length;
+
+    winners.forEach((winner) => {
+      const name = winner.name.trim().toLowerCase() === "era" ? "Elliott" : winner.name;
+      const knownPlayer = winPlayers.find(
+        (player) => player.name.toLowerCase() === name.trim().toLowerCase()
+      );
+      if (knownPlayer) {
+        wins.set(knownPlayer.name, wins.get(knownPlayer.name) + winShare);
+      } else {
+        otherWins += winShare;
+      }
+    });
+  });
+
+  const results = winPlayers.map((player) => ({
+    ...player,
+    wins: wins.get(player.name),
+  }));
+  if (otherWins > 0) {
+    results.push({ name: "Other", color: "#b8b8b0", wins: otherWins });
+  }
+
+  const totalWins = results.reduce((sum, player) => sum + player.wins, 0);
+  let start = 0;
+  const slices = results
+    .filter((player) => player.wins > 0)
+    .map((player) => {
+      const end = start + player.wins / totalWins * 100;
+      const slice = `${player.color} ${start.toFixed(2)}% ${end.toFixed(2)}%`;
+      start = end;
+      return slice;
+    });
+
+  chart.style.background = slices.length
+    ? `conic-gradient(${slices.join(", ")})`
+    : "conic-gradient(#e9e7df 0% 100%)";
+  chart.setAttribute(
+    "aria-label",
+    totalWins
+      ? `Pie chart of wins: ${results.map(({ name, wins }) => `${name} ${wins} wins`).join(", ")}`
+      : "No wins recorded yet"
+  );
+  document.getElementById("wins-chart-note").textContent =
+    `${games.length} SAVED GAME${games.length === 1 ? "" : "S"} · TIES SPLIT`;
+  legend.innerHTML = results.map((player) => {
+    const share = totalWins ? `${Math.round(player.wins / totalWins * 100)}% · ` : "";
+    return `
+      <li class="legend-item">
+        <span class="legend-swatch" style="background-color: ${player.color}"></span>
+        <span>${escapeHTML(player.name)}</span>
+        <span class="legend-value">${share}${player.wins} ${player.wins === 1 ? "win" : "wins"}</span>
+      </li>
+    `;
+  }).join("");
+}
+
 function updateTotals() {
   for (let index = 0; index < maxPlayers; index += 1) {
     const inputs = scoreRows.map((row) => document.querySelector(
@@ -449,6 +524,7 @@ async function deleteGame(gameId) {
   renderLeaderboards();
   renderGameHistory();
   renderChart(categories);
+  renderWinsChart();
 }
 
 function addScoreFormListener() {
@@ -530,6 +606,7 @@ function addScoreFormListener() {
       renderLeaderboards();
       renderGameHistory();
       renderChart(categories);
+      renderWinsChart();
       resetScoreForm();
       document.getElementById("score-error").hidden = true;
     } catch (error) {
@@ -597,6 +674,7 @@ async function loadScores() {
   renderLeaderboards();
   renderGameHistory();
   renderChart(categories);
+  renderWinsChart();
 }
 
 loadScores().catch((error) => {
